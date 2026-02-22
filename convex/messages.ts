@@ -1,0 +1,34 @@
+import { mutation, query } from "./_generated/server";
+import { v } from "convex/values";
+
+export const sendMessage = mutation({
+  args: {
+    conversationId: v.id("conversations"),
+    senderId: v.id("users"),
+    content: v.string(),
+  },
+
+  handler: async (ctx, args) => {
+    return await ctx.db.insert("messages", {
+      conversationId: args.conversationId,
+      senderId: args.senderId,
+      content: args.content,
+      createdAt: Date.now(),
+    });
+  },
+});
+
+export const getMessages = query({
+  args: {
+    conversationId: v.id("conversations"),
+  },
+
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("messages")
+      .filter(q =>
+        q.eq(q.field("conversationId"), args.conversationId)
+      )
+      .collect();
+  },
+});
